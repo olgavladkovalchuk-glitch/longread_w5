@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Мастер-класс: Инвентарь Капибары</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* === БАЗОВЫЕ СТИЛИ (ИЗ КАРТОЧКИ ПЕРСОНАЖА) === */
+*{box-sizing:border-box;margin:0;padding:0}
+[style*="JetBrains"],code,pre,.code-editor,.solution-code,.tag,.section-title,.steps li::before,.task-list li::before,.deadline,.editor-label,.btn,.progress-text,.warn-title,.check-label code,.explain-code{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+body{background:#050d12;color:#f0f7fb;font-family:'Inter',sans-serif;line-height:1.6;min-height:100vh;display:flex;justify-content:center;padding:40px 20px;overflow-x:hidden}
+.page{max-width:720px;width:100%}
+.tag{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:2px;padding:4px 10px;border-radius:4px;color:#2dd4e4;background:rgba(45,212,228,.12);border:1px solid rgba(45,212,228,.25);margin-bottom:14px}
+h1{font-size:clamp(24px,4vw,32px);font-weight:700;line-height:1.2;margin-bottom:8px}
+.subtitle{font-size:15px;color:#7a9bb0;margin-bottom:20px}
+
+code{font-family:'JetBrains Mono',monospace;font-size:12px;background:#020810;padding:2px 6px;border-radius:3px;border:1px solid #1e3548;color:#2dd4e4}
+
+/* === ОБУЧАЮЩИЕ БЛОКИ И ИНТЕРАКТИВНЫЙ КОД === */
+.module-block { background: #0a131a; border: 1px solid #1e3548; border-radius: 8px; margin-bottom: 24px; overflow: hidden; }
+.module-header { padding: 16px 20px; background: rgba(45,212,228,0.05); border-bottom: 1px solid #1e3548; display: flex; align-items: center; gap: 12px; }
+.step-num { background: #2dd4e4; color: #050d12; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 6px; flex-shrink: 0; }
+.module-header h2 { font-size: 16px; font-weight: 600; color: #fff; margin: 0; }
+.module-body { padding: 20px; }
+.module-desc { font-size: 14px; color: #a0c8d8; margin-bottom: 16px; line-height: 1.6; }
+
+pre { background: #020810; border: 1px solid #1e3548; border-radius: 6px; padding: 16px; overflow-x: auto; margin: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+pre code { font-size: 13px; line-height: 1.8; background: transparent; padding: 0; border: none; color: #f0f7fb; }
+.code-piece { cursor: pointer; transition: all 0.2s; border-radius: 4px; padding: 2px 4px; display: inline-block; }
+.code-piece:hover { background: rgba(45,212,228,0.15); }
+.code-piece.active { background: rgba(45,212,228,0.2); box-shadow: inset 0 -2px 0 0 #2dd4e4; color: #fff; }
+
+.explain-panel { background: #071017; border: 1px solid #1e3548; border-top: 2px solid #2dd4e4; border-radius: 0 0 6px 6px; padding: 16px 20px; min-height: 80px; }
+.explain-item { display: none; }
+.explain-code { color: #2dd4e4; font-family: 'JetBrains Mono', monospace; font-size: 13px; margin-bottom: 6px; font-weight: 600; }
+.explain-text { color: #7a9bb0; font-size: 14px; line-height: 1.5; }
+.code-hint { text-align: center; color: #7a9bb0; font-size: 11px; padding: 8px 0; font-style: italic; background: #020810; border-left: 1px solid #1e3548; border-right: 1px solid #1e3548; margin: 0; }
+
+/* === БЛОКИ ЗАДАНИЯ (ИЗ КАРТОЧКИ ПЕРСОНАЖА) === */
+.task-card{background:linear-gradient(135deg,#0f1c25 0%,#162636 100%);border:1.5px solid #2dd4e4;border-radius:10px;padding:24px 26px;margin-bottom:20px;position:relative;overflow:hidden}
+.task-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#2dd4e4,#c45cdb)}
+.task-desc{font-size:15px;line-height:1.7;margin-bottom:16px}
+.task-list{list-style:none;counter-reset:task;margin-bottom:16px}
+.task-list li{counter-increment:task;padding-left:30px;position:relative;margin-bottom:8px;font-size:14px;line-height:1.6}
+.task-list li::before{content:counter(task);position:absolute;left:0;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:#050d12;background:#2dd4e4;width:22px;height:22px;border-radius:5px;display:flex;align-items:center;justify-content:center;top:1px}
+
+.section{background:#0f1c25;border:1px solid #1e3548;border-radius:8px;padding:22px 24px;margin-bottom:16px}
+.section-title{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;color:#7a9bb0;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.section-title::after{content:'';flex:1;height:1px;background:#1e3548}
+
+/* === ПЕСОЧНИЦА === */
+.editor-wrap{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.editor-wrap > div { flex: 1; min-width: 0; }
+.editor-label{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;color:#7a9bb0;margin-bottom:6px}
+textarea.code-editor{width:100%;height:400px;background:#020810;border:1px solid #1e3548;border-radius:6px;padding:14px;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.7;color:#f0f7fb;resize:vertical;outline:none;tab-size:2;transition:border-color .2s}
+textarea.code-editor:focus{border-color:#2dd4e4}
+.preview-frame{width:100%;height:400px;background:#111;border:3px solid #1e3548;border-radius:6px;overflow:hidden;position:relative;}
+.preview-frame iframe{width:100%;height:100%;border:none;}
+.preview-placeholder{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#7a9bb0;font-size:13px;text-align:center;padding:20px;pointer-events:none;}
+
+/* === КНОПКИ === */
+.btn-row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.btn{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;padding:8px 16px;border-radius:6px;border:none;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:6px}
+.btn-run{background:#2dd4e4;color:#050d12}
+.btn-run:hover{background:#5be0ed}
+.btn-check{background:#f0f7fb;color:#050d12}
+.btn-check:hover{background:#d0e8f0}
+.btn-reset{background:transparent;border:1px solid #1e3548;color:#7a9bb0}
+.btn-reset:hover{border-color:#2dd4e4;color:#2dd4e4}
+.btn-solution{background:transparent;border:1px solid rgba(196,92,219,.3);color:#c45cdb}
+.btn-solution:hover{background:rgba(196,92,219,.1)}
+
+/* === ЧЕКЛИСТ И ПРОГРЕСС === */
+.progress-wrap{margin-bottom:28px}
+.progress-bar{height:6px;background:#1e3548;border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,#2dd4e4,#c45cdb);border-radius:3px;transition:width .4s ease}
+.progress-text{font-family:'JetBrains Mono',monospace;font-size:11px;color:#7a9bb0;margin-top:6px;text-align:right}
+
+.checklist{list-style:none}
+.check-item{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid #1e354833;cursor:pointer;user-select:none;transition:opacity .2s}
+.check-item:last-child{border:none}
+.check-item:hover{opacity:.85}
+.check-box{flex-shrink:0;width:18px;height:18px;border:1.5px solid #1e3548;border-radius:4px;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all .2s;background:transparent}
+.check-item.done .check-box{background:#2dd4e4;border-color:#2dd4e4}
+.check-box svg{opacity:0;transition:opacity .2s}
+.check-item.done .check-box svg{opacity:1}
+.check-item.done .check-label{text-decoration:line-through;opacity:.5}
+.check-label{font-size:14px;line-height:1.5}
+
+/* === ФИДБЕК И РЕШЕНИЕ === */
+.feedback{margin-top:12px;padding:12px 16px;border-radius:6px;font-size:13px;display:none;align-items:flex-start;gap:8px;animation:fadeIn .3s ease}
+.feedback.visible{display:flex}
+.feedback.ok{background:rgba(45,212,228,.1);border:1px solid rgba(45,212,228,.3);color:#2dd4e4}
+.feedback.fail{background:rgba(196,92,219,.1);border:1px solid rgba(196,92,219,.3);color:#c45cdb}
+.feedback ul{list-style:none;margin:0;padding:0}
+.feedback li{padding:2px 0}
+.feedback li::before{content:'×';margin-right:6px;font-weight:700;font-family:'JetBrains Mono',monospace}
+.feedback.ok li::before{content:'✓'}
+
+.solution-wrap{margin-top:12px;display:none;animation:fadeIn .3s ease}
+.solution-wrap.visible{display:block}
+.solution-code{background:#020810;border:1px solid #1e3548;border-radius:6px;padding:14px;font-family:'JetBrains Mono',monospace;font-size:11px;line-height:1.7;color:#f0f7fb;overflow-x:auto;white-space:pre;max-height:500px;overflow-y:auto}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+
+/* === КОНФЕТТИ === */
+.confetti-wrap{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999;overflow:hidden}
+.confetti-piece{position:absolute;width:8px;height:8px;border-radius:2px;top:-10px;animation:confettiFall 2.5s ease-out forwards}
+@keyframes confettiFall{0%{transform:translateY(0) rotate(0deg);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+</style>
+</head>
+<body>
+<div class="page">
+  <span class="tag">Обучение + Практика</span>
+  <h1>Как сделать инвентарь при помощи HTML и JS</h1>
+  <p class="subtitle">Разбираем, как собирать предметы в массив и выводить их на экран</p>
+
+  <!-- === ШАГ 1 === -->
+  <div class="module-block">
+    <div class="module-header">
+      <div class="step-num">1</div>
+      <h2>Массивы: Коробка для вещей</h2>
+    </div>
+    <div class="module-body">
+      <p class="module-desc">Обычная переменная хранит только одно значение (например, <code>let score = 0</code>). Но инвентарь — это список. Чтобы хранить много предметов в одной переменной, придумали <strong>Массивы (Arrays)</strong>. Они обозначаются квадратными скобками <code>[]</code>.</p>
+
+      <div class="code-breakdown">
+        <pre><code><span class="text-gray-500">// Создаем пустой рюкзак</span>
+<span class="code-piece" data-explain="1-1" onclick="showExplain(this, '1-1')">let backpack = []</span>;
+
+<span class="text-gray-500">// А вот так выглядит рюкзак, в котором уже есть вещи</span>
+<span class="code-piece" data-explain="1-2" onclick="showExplain(this, '1-2')">let fullBackpack = ['🍊', '🌿']</span>;</code></pre>
+        <p class="code-hint">Кликай на подсвеченные фрагменты</p>
+        <div class="explain-panel">
+          <div class="explain-item" data-index="1-1">
+            <div class="explain-code">let backpack = []</div>
+            <div class="explain-text">Мы создали переменную с именем «рюкзак». Квадратные скобки <code>[]</code> означают пустую коробку. Сейчас в ней ничего нет, но она готова принимать предметы.</div>
+          </div>
+          <div class="explain-item" data-index="1-2">
+            <div class="explain-code">let fullBackpack = ['🍊', '🌿']</div>
+            <div class="explain-text">А здесь мы сразу положили в массив две вещи. Обрати внимание: текстовые элементы (строки или эмодзи) всегда пишутся в кавычках, а внутри массива они разделяются запятой.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- === ШАГ 2 === -->
+  <div class="module-block">
+    <div class="module-header">
+      <div class="step-num">2</div>
+      <h2>Метод .push(): Кладем предмет в сумку</h2>
+    </div>
+    <div class="module-body">
+      <p class="module-desc">У массивов есть встроенные команды (методы). Чтобы закинуть новый предмет в конец нашего списка, мы используем команду <code>.push()</code>.</p>
+
+      <div class="code-breakdown">
+        <pre><code><span class="text-gray-500">&lt;!-- HTML: Кнопка передает предмет '🍊' --&gt;</span>
+&lt;button onclick="<span class="code-piece" data-explain="2-1" onclick="showExplain(this, '2-1')">takeItem('🍊')</span>"&gt;Взять&lt;/button&gt;
+
+<span class="text-gray-500">// JavaScript: Ловит предмет и кладет в массив</span>
+function takeItem(item) {
+  <span class="code-piece" data-explain="2-2" onclick="showExplain(this, '2-2')">backpack.push(item);</span>
+}</code></pre>
+        <p class="code-hint">Кликай на подсвеченные фрагменты</p>
+        <div class="explain-panel">
+          <div class="explain-item" data-index="2-1">
+            <div class="explain-code">takeItem('🍊')</div>
+            <div class="explain-text">При клике мы вызываем функцию и отправляем в неё текст (в нашем случае это эмодзи мандаринки).</div>
+          </div>
+          <div class="explain-item" data-index="2-2">
+            <div class="explain-code">backpack.push(item);</div>
+            <div class="explain-text">Команда <code>push</code> берет то, что прилетело в <code>item</code>, и запихивает это внутрь массива <code>backpack</code>. Если нажать 3 раза, массив будет выглядеть так: <code>['🍊', '🍊', '🍊']</code>.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- === ШАГ 3 === -->
+  <div class="module-block">
+    <div class="module-header">
+      <div class="step-num">3</div>
+      <h2>Метод .join(): Красивый вывод на экран</h2>
+    </div>
+    <div class="module-body">
+      <p class="module-desc">Как мы помним из прошлых уроков, <code>document.getElementById('slots')</code> находит наш элемент на странице. Но если мы просто выведем туда массив, браузер напечатает его через запятую: <em>🍊,🌿,🍉</em>.</p>
+      <p class="module-desc">Чтобы убрать запятые и вывести предметы красиво, используют команду <code>.join(' ')</code>.</p>
+
+      <div class="code-breakdown">
+        <pre><code><span class="text-gray-500">// Берем наш рюкзак и выводим на экран без запятых</span>
+document.getElementById('slots').textContent = <span class="code-piece" data-explain="3-1" onclick="showExplain(this, '3-1')">backpack.join(' ');</span></code></pre>
+        <p class="code-hint">Кликай на подсвеченные фрагменты</p>
+        <div class="explain-panel">
+          <div class="explain-item" data-index="3-1">
+            <div class="explain-code">.join(' ')</div>
+            <div class="explain-text">Эта команда «склеивает» все предметы в массиве в одну строчку. То, что мы пишем в кавычках <code>' '</code> (пробел) — это то, что будет стоять между предметами. В итоге мы получим красивое: <em>🍊 🌿 🍉</em>.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- === ПРАКТИКА И ПЕСОЧНИЦА === -->
+  <div class="task-card">
+    <div class="section-title">Практика</div>
+    <p class="task-desc">Помоги Капибаре собрать вещи! Напиши логику добавления предметов в рюкзак.</p>
+    <ol class="task-list">
+      <li>В HTML: Найди тег <code>&lt;div class="slots"&gt;</code> и добавь ему <code>id="slots"</code>.</li>
+      <li>В HTML: У кнопок допиши вызов функции <code>onclick="takeItem('🍊')"</code> (вместо мандаринки передавай нужный эмодзи: 🍉, 🌿 или ☕).</li>
+      <li>В JS: Создай пустой массив: <code>let backpack = [];</code></li>
+      <li>В JS: Внутри функции добавь предмет в рюкзак: <code>backpack.push(item);</code></li>
+      <li>В JS: Обнови экран, склеив массив через пробел: <code>document.getElementById('slots').textContent = backpack.join(' ');</code></li>
+    </ol>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Песочница</div>
+    <div class="editor-wrap">
+      <div>
+        <div class="editor-label">Твой код (Допиши атрибуты и JS)</div>
+        <textarea class="code-editor" id="codeEditor" spellcheck="false"></textarea>
+      </div>
+      <div>
+        <div class="editor-label">Превью</div>
+        <div class="preview-frame" id="previewFrame">
+          <div class="preview-placeholder">Нажми «▶ Запустить»<br>чтобы проверить инвентарь</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-run" onclick="runCode()">▶ Запустить</button>
+      <button type="button" class="btn btn-check" onclick="checkCode()">✓ Проверить код</button>
+      <button type="button" class="btn btn-solution" onclick="toggleSolution()">Показать решение</button>
+      <button type="button" class="btn btn-reset" onclick="resetCode()">↺ Сбросить</button>
+    </div>
+
+    <div id="feedback" class="feedback"></div>
+
+    <div class="solution-wrap" id="solutionWrap">
+      <div class="editor-label" style="margin-top:8px">Код решения (сравни со своим)</div>
+      <div class="solution-code" id="solutionCode"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Чеклист выполнения</div>
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-text" id="progressText">0 / 5 выполнено</div>
+    </div>
+    <ul class="checklist" id="checklist">
+      <li class="check-item"><span class="check-box"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-6" stroke="#050d12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-label">Атрибут <code>id="slots"</code> добавлен рюкзаку</span></li>
+      <li class="check-item"><span class="check-box"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-6" stroke="#050d12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-label">Кнопкам добавлен <code>onclick="takeItem(...)"</code></span></li>
+      <li class="check-item"><span class="check-box"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-6" stroke="#050d12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-label">Создан массив <code>let backpack = [];</code></span></li>
+      <li class="check-item"><span class="check-box"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-6" stroke="#050d12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-label">Использован метод <code>backpack.push(item)</code></span></li>
+      <li class="check-item"><span class="check-box"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-6" stroke="#050d12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-label">Экран обновляется через <code>.join(' ')</code></span></li>
+    </ul>
+  </div>
+
+</div>
+
+<div class="confetti-wrap" id="confetti"></div>
+
+<!-- ШАБЛОНЫ КОДА ДЛЯ ПЕСОЧНИЦЫ СКРЫТЫ В TEXTAREA ЧТОБЫ НЕ ЛОМАТЬ ПАРСЕР -->
+<textarea id="defaultCodeTpl" style="display:none;">
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body { background: #050d12; color: #f0f7fb; font-family: sans-serif; text-align: center; padding: 20px 10px; margin: 0; }
+    .card { background: #0f1c25; border: 2px solid #2dd4e4; border-radius: 12px; padding: 20px; max-width: 280px; margin: 0 auto; }
+    .capybara { font-size: 60px; margin-bottom: 10px; line-height: 1; }
+
+    .inventory { background: #071017; border: 1px dashed #2dd4e4; border-radius: 8px; padding: 12px; margin-bottom: 20px; text-align: left; }
+    .inv-title { font-size: 12px; color: #7a9bb0; text-transform: uppercase; margin-bottom: 4px; }
+    .slots { font-size: 24px; min-height: 36px; letter-spacing: 4px; }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    button { padding: 10px; background: #1e3548; color: #fff; border: 1px solid #31516e; border-radius: 8px; cursor: pointer; font-size: 20px; }
+    button:hover { background: #2dd4e4; color: #050d12; border-color: #2dd4e4; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="capybara">🦫</div>
+
+    <div class="inventory">
+      <div class="inv-title">Рюкзак</div>
+      <!-- ШАГ 1: Добавь id="slots" сюда -->
+      <div class="slots"></div>
+    </div>
+
+    <div class="grid">
+      <!-- ШАГ 2: Допиши onclick="takeItem('🍉')" и т.д. -->
+      <button>🍉</button>
+      <button>🌿</button>
+      <button>☕</button>
+      <button>🍊</button>
+    </div>
+  </div>
+
+  <script>
+    // ШАГ 3: Создай массив let backpack = [];
+
+
+    // Функция уже готова, пиши код внутри нее
+    function takeItem(item) {
+
+      // ШАГ 4: Добавь item в массив через .push()
+
+
+      // ШАГ 5: Выведи массив в id="slots", склеив через .join(' ')
+
+
+    }
+  </script>
+</body>
+</html>
+</textarea>
+
+<textarea id="solutionCodeTpl" style="display:none;">
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body { background: #050d12; color: #f0f7fb; font-family: sans-serif; text-align: center; padding: 20px 10px; margin: 0; }
+    .card { background: #0f1c25; border: 2px solid #2dd4e4; border-radius: 12px; padding: 20px; max-width: 280px; margin: 0 auto; }
+    .capybara { font-size: 60px; margin-bottom: 10px; line-height: 1; }
+
+    .inventory { background: #071017; border: 1px dashed #2dd4e4; border-radius: 8px; padding: 12px; margin-bottom: 20px; text-align: left; }
+    .inv-title { font-size: 12px; color: #7a9bb0; text-transform: uppercase; margin-bottom: 4px; }
+    .slots { font-size: 24px; min-height: 36px; letter-spacing: 4px; }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    button { padding: 10px; background: #1e3548; color: #fff; border: 1px solid #31516e; border-radius: 8px; cursor: pointer; font-size: 20px; }
+    button:hover { background: #2dd4e4; color: #050d12; border-color: #2dd4e4; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="capybara">🦫</div>
+
+    <div class="inventory">
+      <div class="inv-title">Рюкзак</div>
+      <!-- Даем уникальное имя, чтобы вставлять сюда предметы -->
+      <div class="slots" id="slots"></div>
+    </div>
+
+    <div class="grid">
+      <!-- Передаем нужный эмодзи в функцию -->
+      <button onclick="takeItem('🍉')">🍉</button>
+      <button onclick="takeItem('🌿')">🌿</button>
+      <button onclick="takeItem('☕')">☕</button>
+      <button onclick="takeItem('🍊')">🍊</button>
+    </div>
+  </div>
+
+  <script>
+    // Создаем пустой массив (коробку для вещей)
+    let backpack = [];
+
+    // Функция принимает эмодзи в переменную item
+    function takeItem(item) {
+
+      // Закидываем предмет в конец массива
+      backpack.push(item);
+
+      // Находим рюкзак в HTML и вставляем туда содержимое массива,
+      // склеенное пробелами, чтобы убрать запятые.
+      document.getElementById('slots').textContent = backpack.join(' ');
+
+    }
+  </script>
+</body>
+</html>
+</textarea>
+
+<script>
+// === ФУНКЦИИ РАЗБОРА КОДА (КЛИКАБЕЛЬНЫЕ ЭЛЕМЕНТЫ) ===
+function showExplain(el, id) {
+  var block = el.closest('.code-breakdown');
+  var pieces = block.querySelectorAll('.code-piece');
+  for (var i = 0; i < pieces.length; i++) pieces[i].classList.remove('active');
+  el.classList.add('active');
+
+  var items = block.querySelectorAll('.explain-item');
+  for (var j = 0; j < items.length; j++) items[j].style.display = 'none';
+
+  var target = block.querySelector('.explain-item[data-index="' + id + '"]');
+  if (target) target.style.display = 'block';
+}
+
+window.addEventListener('DOMContentLoaded', function() {
+  var blocks = document.querySelectorAll('.code-breakdown');
+  for(var i = 0; i < blocks.length; i++) {
+    var firstPiece = blocks[i].querySelector('.code-piece');
+    if (firstPiece) showExplain(firstPiece, firstPiece.getAttribute('data-explain'));
+  }
+});
+
+// === ЛОГИКА ПЕСОЧНИЦЫ ===
+const defaultCode = document.getElementById('defaultCodeTpl').value.trim();
+const solutionCode = document.getElementById('solutionCodeTpl').value.trim();
+
+document.getElementById('codeEditor').value = defaultCode;
+
+function toggleCheck(el) {
+  el.classList.toggle('done');
+  updateProgress();
+}
+
+function updateProgress() {
+  var items = document.querySelectorAll('.check-item');
+  var done = document.querySelectorAll('.check-item.done').length;
+  var total = items.length;
+  document.getElementById('progressFill').style.width = (done / total * 100) + '%';
+  document.getElementById('progressText').textContent = done + ' / ' + total + ' выполнено';
+  if (done === total && total > 0) launchConfetti();
+}
+
+function runCode() {
+  var code = document.getElementById('codeEditor').value;
+  var frame = document.getElementById('previewFrame');
+  var blob = new Blob([code], { type: 'text/html; charset=utf-8' });
+  var url = URL.createObjectURL(blob);
+
+  let placeholder = document.querySelector('.preview-placeholder');
+  if(placeholder) placeholder.style.display = 'none';
+
+  let oldIframe = frame.querySelector('iframe');
+  if(oldIframe) oldIframe.remove();
+
+  var iframe = document.createElement('iframe');
+  iframe.src = url;
+  frame.appendChild(iframe);
+
+  iframe.onload = function() { URL.revokeObjectURL(url); };
+}
+
+function resetCode() {
+  document.getElementById('codeEditor').value = defaultCode;
+
+  let frame = document.getElementById('previewFrame');
+  let oldIframe = frame.querySelector('iframe');
+  if(oldIframe) oldIframe.remove();
+
+  let placeholder = document.querySelector('.preview-placeholder');
+  if(placeholder) placeholder.style.display = 'flex';
+
+  let fb = document.getElementById('feedback');
+  fb.classList.remove('visible');
+  fb.innerHTML = '';
+
+  document.getElementById('solutionWrap').classList.remove('visible');
+  document.querySelectorAll('.check-item').forEach(item => item.classList.remove('done'));
+  updateProgress();
+}
+
+function toggleSolution() {
+  var wrap = document.getElementById('solutionWrap');
+  if (wrap.classList.contains('visible')) {
+    wrap.classList.remove('visible');
+  } else {
+    document.getElementById('solutionCode').textContent = solutionCode;
+    wrap.classList.add('visible');
+  }
+}
+
+function checkCode() {
+  var code = document.getElementById('codeEditor').value;
+
+  // Умный Regex для проверок
+  var checks = [
+    { test: /id\s*=\s*["']slots["']/i.test(code), msg: 'Атрибут <code>id="slots"</code> добавлен рюкзаку' },
+    { test: /onclick\s*=\s*["']takeItem\(/i.test(code), msg: 'Кнопкам добавлен <code>onclick="takeItem(...)"</code>' },
+    { test: /let\s+backpack\s*=\s*\[\s*\]/i.test(code), msg: 'Создан массив <code>let backpack = [];</code>' },
+    { test: /backpack\.push\(\s*item\s*\)/i.test(code), msg: 'Использован метод <code>backpack.push(item)</code>' },
+    { test: /\.join\(\s*["'][^"']*["']\s*\)/i.test(code) && (/\.textContent\s*=/i.test(code) || /\.innerHTML\s*=/i.test(code)), msg: 'Экран обновляется через <code>.join(\' \')</code>' }
+  ];
+
+  let failedMsgs = [];
+  const checklistItems = document.querySelectorAll('.check-item');
+
+  checks.forEach((rule, i) => {
+    if (rule.test) {
+      if (checklistItems[i]) checklistItems[i].classList.add('done');
+    } else {
+      if (checklistItems[i]) checklistItems[i].classList.remove('done');
+      failedMsgs.push(rule.msg);
+    }
+  });
+
+  updateProgress();
+
+  var allOk = failedMsgs.length === 0;
+  var fb = document.getElementById('feedback');
+  fb.classList.add('visible');
+
+  if (allOk) {
+    fb.className = 'feedback visible ok';
+    fb.innerHTML = '<div><strong>Идеально! Инвентарь работает.</strong> Нажми «Запустить» и накорми Капибару!</div>';
+    launchConfetti();
+  } else {
+    fb.className = 'feedback visible fail';
+    fb.innerHTML = '<div><strong>Чего-то не хватает (' + failedMsgs.length + '):</strong><ul>' +
+      failedMsgs.map(function(f) { return '<li>' + f + '</li>'; }).join('') +
+      '</ul></div>';
+  }
+}
+
+document.getElementById('codeEditor').addEventListener('keydown', function(e) {
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    var s = this.selectionStart, end = this.selectionEnd;
+    this.value = this.value.substring(0, s) + '  ' + this.value.substring(end);
+    this.selectionStart = this.selectionEnd = s + 2;
+  }
+});
+
+function launchConfetti() {
+  var wrap = document.getElementById('confetti');
+  wrap.innerHTML = '';
+  var colors = ['#2dd4e4','#c45cdb','#f0f7fb','#a855f7','#38bdf8'];
+  for (var i = 0; i < 60; i++) {
+    var piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + '%';
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.animationDelay = Math.random() * 0.8 + 's';
+    piece.style.animationDuration = (1.5 + Math.random()) + 's';
+    piece.style.width = (5 + Math.random() * 6) + 'px';
+    piece.style.height = (5 + Math.random() * 6) + 'px';
+    wrap.appendChild(piece);
+  }
+  setTimeout(function() { wrap.innerHTML = ''; }, 3000);
+}
+</script>
+</body>
+</html>
